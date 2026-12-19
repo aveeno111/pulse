@@ -48,11 +48,23 @@ builds "because you downloaded…" radios, and (if you connect your account) you
 
 </details>
 
-## Getting started
+## Download
+
+**[⬇ Download Pulse.zip](https://github.com/aveeno111/pulse/releases/latest/download/Pulse.zip)** (macOS) · [all releases](https://github.com/aveeno111/pulse/releases)
+
+**You need:** Python 3.10+ and [ffmpeg](https://ffmpeg.org). With [Homebrew](https://brew.sh): `brew install python ffmpeg node` (Node.js is optional but helps yt-dlp with some videos).
+
+1. Unzip it and move the **Pulse** folder into your home folder, so it's at `~/Pulse`.
+2. Pulse isn't signed with an Apple developer ID, so macOS blocks it the first time. Run this once in Terminal to allow it:
+   ```bash
+   xattr -dr com.apple.quarantine ~/Pulse
+   ```
+   Or right-click **Pulse.app**, choose **Open**, then click **Open** again.
+3. Double-click **Pulse.app**. The first time, a Terminal window sets Pulse up (about a minute), then Pulse opens.
+
+## Getting started from source
 
 Pulse is built for macOS (the server is plain Python, so it also runs elsewhere with `python server.py`).
-
-**You need:** Python 3.11+ and [ffmpeg](https://ffmpeg.org) (`brew install python ffmpeg`). Installing [Node.js](https://nodejs.org) (`brew install node`) is recommended: yt-dlp uses it for some YouTube videos.
 
 ```bash
 git clone https://github.com/aveeno111/pulse.git ~/Pulse
