@@ -1,0 +1,11 @@
+# Your own data: login cookies, library, settings, caches, log
+data/
+browser.json
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# macOS
+.DS_Store
