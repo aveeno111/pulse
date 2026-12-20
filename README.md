@@ -17,6 +17,7 @@ builds "because you downloaded…" radios, and (if you connect your account) you
 
 - **Download anything**: YouTube, YouTube Music, Shorts and playlist links, saved as MP3 (192k or 320k), M4A or MP4 (up to 4K). Audio files get cover art and tags built in.
 - **Song links copied from a playlist** (like your Liked Music) get just that song, with an option to open the whole playlist instead.
+- **10-second previews**: tap the play button on any suggestion, search result, chart song or playlist song to hear its most replayed part (usually the chorus). Songs get ready while you point at them, so most previews start instantly.
 - **Paste many links at once**, or drag a link from your browser onto the page.
 - **Downloads dashboard**: total downloads, library size, listening time, free space, a 14-day chart, formats and top artists.
 - **Search** YouTube Music and download in one click, with **trending charts** (Trending 20, today's Top 100 and trending artists) for 69 countries, plus your recent searches.

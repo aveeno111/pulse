@@ -312,6 +312,38 @@ body.playing main{padding-bottom:220px}
 .chip.plain svg{width:14px;height:14px;color:var(--muted)}
 .rank-badge{position:absolute;top:8px;left:8px;min-width:30px;height:30px;padding:0 8px;border-radius:10px;display:grid;place-items:center;font-weight:900;font-size:13px;color:#fff;background:rgba(10,6,20,.62);backdrop-filter:blur(8px)}
 .card:nth-child(-n+3) .rank-badge{background:var(--grad)}
+/* ---------- 10-second song previews ---------- */
+.pv{position:absolute;z-index:3;display:grid;place-items:center;border-radius:50%;color:#fff;cursor:pointer;opacity:0;transition:opacity .18s,transform .18s,background .18s}
+.pv svg{display:block}
+.pv .pi-play,.pv .pi-pause{width:46%;height:46%}
+.pv .pi-pause,.pv .ring,.pv .spin{display:none}
+.pv .ring,.pv .spin{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.pv .ring circle{fill:none;stroke-width:2.6;stroke-linecap:round}
+.pv .ring .track{stroke:rgba(255,255,255,.22)}
+.pv .ring .fill{stroke:url(#pvGrad);stroke-dasharray:100;stroke-dashoffset:calc(100 - var(--p,0))}
+.pv .spin circle{fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-dasharray:28 100}
+.pv.loading .spin{display:block;animation:pvspin .8s linear infinite}
+.pv.playing .pi-play,.pv.loading .pi-play{display:none}
+.pv.playing .pi-pause{display:block}
+.pv.playing .ring{display:block}
+.pv.loading,.pv.playing{opacity:1}
+@keyframes pvspin{to{transform:rotate(270deg)}}
+.card .pv{width:54px;height:54px;left:50%;top:50%;margin:-27px 0 0 -27px;background:rgba(12,8,24,.5);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transform:scale(.85);box-shadow:0 10px 30px -10px rgba(0,0,0,.6)}
+.card:hover .pv,.card .pv:focus-visible,.card .pv.loading,.card .pv.playing{opacity:1;transform:none}
+.card .pv:hover{background:rgba(12,8,24,.68);transform:scale(1.07)}
+.card .pv.playing{background:rgba(12,8,24,.62)}
+.card .pv .ring,.card .pv .spin{inset:3px;width:calc(100% - 6px);height:calc(100% - 6px)}
+.card.previewing{box-shadow:0 0 0 2px var(--pink),0 20px 50px -24px var(--pink)}
+.pvw{position:relative;width:44px;height:44px;flex:none}
+.mini .pvw{width:46px;height:46px}
+.pvw .pv{inset:0;border-radius:inherit;border-radius:9px;background:rgba(10,6,20,.55)}
+.mini .pvw .pv{border-radius:10px}
+.pvw .pv .ring,.pvw .pv .spin{inset:5px;width:calc(100% - 10px);height:calc(100% - 10px)}
+.trk:hover .pv,.mini:hover .pv,.pvw .pv:focus-visible{opacity:1}
+.pvw .pv:hover{background:rgba(10,6,20,.7)}
+.trk.previewing b,.mini.previewing b{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+@media (prefers-reduced-motion:reduce){.pv.loading .spin{animation-duration:2.4s}}
+
 .ranked{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:column;gap:2px 28px}
 .ranked .trk{grid-template-columns:30px 44px minmax(0,1fr) 52px 84px}
 .ranked .trk .n{font-weight:800;font-size:14px;color:var(--text)}
@@ -804,6 +836,7 @@ const ICON = {
 
 /* ---------- navigation ---------- */
 function go(view) {
+  try { pvStop(); } catch {}  // not set up yet during start-up
   $$(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.view === view));
   $$(".view").forEach(v => v.classList.toggle("active", v.id === "view-" + view));
   $("#main").scrollTop = 0;
@@ -941,10 +974,13 @@ $("#qClear").onclick = async () => { await api("/api/jobs", { method: "DELETE" }
 
 /* ---------- track cards ---------- */
 const trackStore = new Map();
+const PV_SVG = `<svg class="pi-play" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg><svg class="pi-pause" viewBox="0 0 24 24" fill="currentColor"><rect x="6.5" y="5" width="4" height="14" rx="1.3"/><rect x="13.5" y="5" width="4" height="14" rx="1.3"/></svg><svg class="ring" viewBox="0 0 36 36"><circle class="track" cx="18" cy="18" r="16" pathLength="100"/><circle class="fill" cx="18" cy="18" r="16" pathLength="100"/></svg><svg class="spin" viewBox="0 0 36 36"><circle cx="18" cy="18" r="16" pathLength="100"/></svg>`;
+const pvBtn = t => `<button class="pv" data-pv="${esc(t.videoId)}" title="Preview 10 seconds" aria-label="Preview 10 seconds of ${esc(t.title)}">${PV_SVG}</button>`;
+const pvThumb = t => `<div class="pvw"><img loading="lazy" src="${esc(t.thumb)}" alt="" onerror="imgRetry(this)"/>${pvBtn(t)}</div>`;
 function card(t) {
   trackStore.set(t.videoId, t);
   return `<div class="card" data-id="${esc(t.videoId)}">
-    <div class="art"><img loading="lazy" src="${esc(t.thumb)}" alt="" onerror="imgRetry(this)"/>${t.rank ? `<span class="rank-badge">${t.rank}</span>` : ""}
+    <div class="art"><img loading="lazy" src="${esc(t.thumb)}" alt="" onerror="imgRetry(this)"/>${t.rank ? `<span class="rank-badge">${t.rank}</span>` : ""}${pvBtn(t)}
       <div class="overlay"><button class="ic ic-glass" data-act="like" title="More like this">${ICON.spark}</button><button class="ic ic-grad" data-act="dl" title="Download">${ICON.dl}</button></div></div>
     ${t.downloaded ? '<span class="got">SAVED</span>' : ""}
     <div class="t" title="${esc(t.title)}">${esc(t.title)}</div><div class="a">${esc(t.artist)}${t.duration ? " · " + esc(t.duration) : ""}</div></div>`;
@@ -971,7 +1007,7 @@ const miniSkel = n => Array.from({ length: n }, () => '<div class="mini-skel"></
 function miniTrack(t) {
   trackStore.set(t.videoId, t);
   return `<div class="mini" data-id="${esc(t.videoId)}" data-act="open" title="Load into the downloader">
-    <img loading="lazy" src="${esc(t.thumb)}" alt="" onerror="imgRetry(this)"/>
+    ${pvThumb(t)}
     <div class="mt"><b>${esc(t.title)}</b><span>${esc(t.artist)}${t.duration ? " · " + esc(t.duration) : ""}</span></div>
     <button class="ic ic-grad" data-act="dl" title="Download now">${ICON.dl}</button></div>`;
 }
@@ -1107,7 +1143,7 @@ function renderPlaylist() {
   $("#plDlAll").innerHTML = fresh ? `${ICON.dl.replace('stroke="#fff"', 'stroke="currentColor"').replace("<svg ", '<svg width="18" height="18" ')} Download ${fresh === d.count ? "all " + fresh : fresh + " new"}` : "✓ All saved";
   $("#plTracks").innerHTML = `<div class="trk trk-head"><span class="n">#</span><span></span><span>Title</span><span class="d">Time</span><span></span></div>` +
     d.tracks.map((t, i) => { trackStore.set(t.videoId, t); return `<div class="trk" data-id="${esc(t.videoId)}">
-      <span class="n">${i + 1}</span><img loading="lazy" src="${esc(t.thumb)}" alt="" onerror="imgRetry(this)"/>
+      <span class="n">${i + 1}</span>${pvThumb(t)}
       <div style="min-width:0"><b>${esc(t.title)}</b><span>${esc(t.artist)}</span></div><span class="d">${esc(t.duration)}</span>
       <div class="acts">${t.downloaded ? '<span class="saved">SAVED</span>' : `<button class="ic" data-act="like" title="More like this">${ICON.spark}</button><button class="ic ic-grad" data-act="pldl" title="Download">${ICON.dl}</button>`}</div></div>`; }).join("");
 }
@@ -1261,6 +1297,7 @@ $("#searchForm").onsubmit = async e => {
   try {
     const { results } = await api(`/api/search?q=${encodeURIComponent(q)}&kind=${segVal($("#kindSeg"))}`);
     $("#searchResults").innerHTML = results.length ? results.map(card).join("") : `<div class="empty" style="grid-column:1/-1"><div class="big">🔍</div>Nothing found for “${esc(q)}”.</div>`;
+    pvWarmList(results.slice(0, 3));
   } catch (err) { $("#searchResults").innerHTML = ""; toast(err.message, true); }
 };
 
@@ -1303,7 +1340,7 @@ let trendData = null, topExpanded = false, trendLoaded = false;
 function trackRow(t) {
   trackStore.set(t.videoId, t);
   return `<div class="trk" data-id="${esc(t.videoId)}"><span class="n">${t.rank}</span>
-    <img loading="lazy" src="${esc(t.thumb)}" alt="" onerror="imgRetry(this)"/>
+    ${pvThumb(t)}
     <div style="min-width:0"><b>${esc(t.title)}</b><span>${esc(t.artist)}</span></div><span class="d">${esc(t.duration || "")}</span>
     <div class="acts">${t.downloaded ? '<span class="saved">SAVED</span>' : `<button class="ic" data-act="like" title="More like this">${ICON.spark}</button><button class="ic ic-grad" data-act="dl" title="Download">${ICON.dl}</button>`}</div></div>`;
 }
@@ -1365,6 +1402,7 @@ async function loadForYou(seed, seedTitle, fresh) {
     if (seed) d.sections[0].title = `More like “${seedTitle}”`;
     $("#fyRows").innerHTML = d.sections.length ? renderRows(d.sections) :
       `<div class="empty"><div class="big">🎧</div><b>No suggestions yet.</b><br/>Download a few songs or connect YouTube Music, and your picks will show up here.</div>`;
+    pvWarmList((d.sections[0]?.items || []).slice(0, 3));
     $("#fySub").textContent = (seed ? "A YouTube Music radio built around one track." : authed ? "From your YouTube Music home feed and history." : "YouTube Music radio built from songs you've downloaded.") + (d.updated ? ` Updated ${ago(d.updated)}.` : "");
   } catch (e) { $("#fyRows").innerHTML = ""; toast(e.message, true); }
 }
@@ -1400,6 +1438,82 @@ function play(it) {
   $("#player").classList.add("show"); document.body.classList.add("playing"); $("#audio").play();
 }
 $("#plClose").onclick = () => { $("#audio").pause(); $("#player").classList.remove("show"); document.body.classList.remove("playing"); };
+/* ---------- 10-second song previews ----------
+   One shared <audio>. Pointing at a song for a moment asks the server to get its clip
+   ready, so by the time you click it usually plays at once. */
+const pv = { audio: new Audio(), id: null, raf: 0, warmed: new Set(), queue: new Set(), timer: 0 };
+pv.audio.preload = "auto"; pv.audio.volume = 0.9;
+document.body.insertAdjacentHTML("beforeend", '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="pvGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff2e93"/><stop offset=".5" stop-color="#ff8a00"/><stop offset="1" stop-color="#7b2ff7"/></linearGradient></defs></svg>');
+const pvEls = id => $$(`.pv[data-pv="${CSS.escape(id)}"]`);
+function pvState(id, state) {
+  pvEls(id).forEach(b => {
+    b.classList.toggle("loading", state === "loading"); b.classList.toggle("playing", state === "playing");
+    if (!state) b.style.removeProperty("--p");
+    b.title = state === "playing" ? "Stop preview" : "Preview 10 seconds";
+    b.closest("[data-id]")?.classList.toggle("previewing", !!state);
+  });
+}
+function pvTick() {
+  if (!pv.id) return;
+  const a = pv.audio, p = a.duration ? Math.min(100, a.currentTime / a.duration * 100) : 0;
+  pvEls(pv.id).forEach(b => b.style.setProperty("--p", p.toFixed(2)));
+  pv.raf = requestAnimationFrame(pvTick);
+}
+function pvStop() {
+  if (!pv.id) return;
+  const id = pv.id; pv.id = null; cancelAnimationFrame(pv.raf);
+  pv.audio.pause(); pv.audio.removeAttribute("src"); pv.audio.load();
+  pvState(id, null);
+}
+function pvPlay(id) {
+  if (pv.id === id) return pvStop();
+  pvStop();
+  if (!$("#audio").paused) $("#audio").pause();
+  pv.id = id; pv.warmed.add(id); pvState(id, "loading");
+  pv.audio.src = "/api/preview/" + encodeURIComponent(id);
+  pv.audio.play().catch(() => {});
+}
+pv.audio.addEventListener("playing", () => { if (!pv.id) return; pvState(pv.id, "playing"); cancelAnimationFrame(pv.raf); pvTick(); });
+pv.audio.addEventListener("waiting", () => pv.id && pvState(pv.id, "loading"));
+pv.audio.addEventListener("ended", pvStop);
+pv.audio.addEventListener("error", () => {
+  if (!pv.id || !pv.audio.getAttribute("src")) return;
+  const t = trackStore.get(pv.id); pvStop();
+  toast(`No preview for ${t ? "“" + t.title + "”" : "this song"} right now.`, true);
+});
+$("#audio").addEventListener("play", pvStop);  // the library player takes over
+// Capture phase, so a preview click never also opens or downloads the song.
+document.addEventListener("click", e => {
+  const b = e.target.closest(".pv[data-pv]"); if (!b) return;
+  e.preventDefault(); e.stopPropagation(); pvPlay(b.dataset.pv);
+}, true);
+document.addEventListener("keydown", e => { if (e.key === "Escape" && pv.id) pvStop(); });
+// Get clips ready for the songs you point at (a short pause, so sweeping past doesn't count).
+function pvWarm(id) {
+  if (!id || pv.warmed.has(id)) return;
+  pv.queue.add(id); clearTimeout(pv.timer);
+  pv.timer = setTimeout(() => {
+    const ids = [...pv.queue].slice(-3); pv.queue.clear();
+    ids.forEach(i => pv.warmed.add(i));
+    fetch("/api/preview/warm", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ids }) }).catch(() => {});
+  }, 140);
+}
+// The songs you're most likely to try first (top search results, first picks) get ready right away.
+function pvWarmList(items) {
+  const ids = items.map(t => t.videoId).filter(id => id && !pv.warmed.has(id)).slice(0, 3);
+  if (!ids.length) return;
+  ids.forEach(i => pv.warmed.add(i));
+  setTimeout(() => fetch("/api/preview/warm", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ids }) }).catch(() => {}), 400);
+}
+let pvHover = null, pvHoverT = 0;
+document.addEventListener("pointerover", e => {
+  const row = e.target.closest(".card[data-id], .trk[data-id], .mini[data-id]");
+  if (row === pvHover) return;
+  pvHover = row; clearTimeout(pvHoverT);
+  if (row && row.querySelector(".pv")) pvHoverT = setTimeout(() => pvWarm(row.dataset.id), 120);
+});
+document.addEventListener("focusin", e => { const b = e.target.closest?.(".pv[data-pv]"); if (b) pvWarm(b.dataset.pv); });
+
 const reveal = () => api("/api/reveal", { method: "POST", body: {} });
 $("#folderBtn").onclick = reveal; $("#libFolderBtn").onclick = reveal;
 

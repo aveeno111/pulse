@@ -1221,6 +1221,189 @@ def api_settings():
                     "ffmpeg": bool(ffmpeg_location())})
 
 
+# ---------------------------------------------------------------- song previews
+# A 10-second clip of a song, cut from the song's most replayed part (usually the
+# chorus). The "visionos" YouTube client hands out audio that ffmpeg may read right
+# away, so a new clip takes about 1-2 s; clips are kept on disk, so a repeat is instant.
+PREVIEW_DIR = DATA_DIR / "previews"
+PREVIEW_SECONDS = 10
+PREVIEW_KEEP = 400  # newest clips kept (about 160 KB each)
+_preview_lock = threading.Lock()
+_preview_jobs: dict = {}
+_preview_errors: dict[str, tuple[float, str]] = {}
+VIDEO_ID = re.compile(r"^[A-Za-z0-9_-]{11}$")
+
+
+def preview_start(info: dict) -> int:
+    dur = int(info.get("duration") or 0)
+    if dur <= PREVIEW_SECONDS + 4:
+        return 0
+    latest = dur - PREVIEW_SECONDS - 2
+    start = dur * 0.33
+    heat = [h for h in info.get("heatmap") or [] if dur * 0.15 <= h.get("start_time", 0) <= latest]
+    if heat:  # the peak of "most replayed", skipping the intro and the ending
+        start = max(heat, key=lambda h: h.get("value", 0))["start_time"]
+    return int(max(0, min(start, latest)))
+
+
+_preview_local = threading.local()
+
+
+def _preview_ydl() -> yt_dlp.YoutubeDL:
+    """One yt-dlp per thread, kept warm: a reused one looks a song up about 0.7 s faster."""
+    y = getattr(_preview_local, "ydl", None)
+    if y is None or time.time() - _preview_local.made > 3600:
+        y = _preview_local.ydl = yt_dlp.YoutubeDL({
+            **base_ydl_opts(), "skip_download": True, "noplaylist": True, "format": "140/139/bestaudio[ext=m4a]/bestaudio",
+            "extractor_args": {"youtube": {"player_client": ["visionos"]}}})
+        _preview_local.made = time.time()
+    return y
+
+
+def _quick_cut(vid: str, tmp: Path, ff: str, fade: str) -> None:
+    info = _preview_ydl().extract_info(f"https://www.youtube.com/watch?v={vid}", download=False)
+    hdr = "".join(f"{k}: {v}\r\n" for k, v in (info.get("http_headers") or {}).items())
+    r = subprocess.run([ff, "-v", "error", "-headers", hdr, "-ss", str(preview_start(info)), "-t", str(PREVIEW_SECONDS),
+                        "-i", info["url"], "-vn", "-c:a", "aac", "-b:a", "128k", "-af", fade,
+                        "-movflags", "+faststart", "-f", "ipod", "-y", str(tmp)], capture_output=True, text=True, timeout=30)
+    if r.returncode != 0 or not tmp.exists() or tmp.stat().st_size < 10_000:
+        raise RuntimeError(r.stderr.strip()[:200] or "empty clip")
+
+
+def _slow_cut(vid: str, tmp: Path, ff: str, fade: str) -> None:
+    """yt-dlp's own default way in: about 8 s, used only if the quick route fails twice."""
+    from yt_dlp.utils import download_range_func
+    url = f"https://www.youtube.com/watch?v={vid}"
+    for f in PREVIEW_DIR.glob(f"{vid}.raw*"):
+        f.unlink(missing_ok=True)
+    o = {**base_ydl_opts(), "noplaylist": True, "format": "bestaudio[ext=m4a]/bestaudio",
+         "outtmpl": str(PREVIEW_DIR / f"{vid}.raw") + ".%(ext)s"}
+    with yt_dlp.YoutubeDL({**o, "skip_download": True}) as y:
+        st = preview_start(y.extract_info(url, download=False))
+    with yt_dlp.YoutubeDL({**o, "download_ranges": download_range_func(None, [(st, st + PREVIEW_SECONDS)])}) as y:
+        y.download([url])
+    got = next(iter(PREVIEW_DIR.glob(f"{vid}.raw.*")), None)
+    if not got:
+        raise RuntimeError("YouTube didn't send the audio")
+    r = subprocess.run([ff, "-v", "error", "-i", str(got), "-vn", "-c:a", "aac", "-b:a", "128k", "-af", fade,
+                        "-movflags", "+faststart", "-f", "ipod", "-y", str(tmp)], capture_output=True, text=True, timeout=30)
+    got.unlink(missing_ok=True)
+    if r.returncode != 0:
+        raise RuntimeError(r.stderr.strip()[:200])
+
+
+def _cut_preview(vid: str, out: Path) -> None:
+    ff = ffmpeg_location()
+    if not ff:
+        raise RuntimeError("ffmpeg isn't installed")
+    tmp = PREVIEW_DIR / f"{vid}.part.m4a"
+    fade = f"afade=t=in:d=0.35,afade=t=out:st={PREVIEW_SECONDS - 1.4}:d=1.4"
+    try:
+        for attempt in range(3):  # Google now and then refuses a fresh link; another lookup usually gets a good one
+            try:
+                _quick_cut(vid, tmp, ff, fade)
+                break
+            except Exception as e:
+                if "unavailable" in str(e).lower() or "private video" in str(e).lower():
+                    raise
+                if attempt == 2:
+                    print(f"  preview {vid}: quick route failed ({clean_err(e)[:120]}), using the slower one", file=sys.stderr)
+                    _slow_cut(vid, tmp, ff, fade)
+                else:
+                    time.sleep(0.3 + attempt * 0.5)
+        tmp.replace(out)
+    finally:
+        tmp.unlink(missing_ok=True)
+
+
+def _prune_previews() -> None:
+    clips = sorted(PREVIEW_DIR.glob("*.m4a"), key=lambda f: f.stat().st_mtime, reverse=True)
+    for f in [c for c in clips if not c.name.endswith(".part.m4a")][PREVIEW_KEEP:]:
+        f.unlink(missing_ok=True)
+
+
+# Clicks get their own workers, so a click never waits behind songs being got ready on hover.
+_play_pool = ThreadPoolExecutor(max_workers=3)
+_warm_pool = ThreadPoolExecutor(max_workers=2)
+
+
+class _PreviewJob:
+    def __init__(self):
+        self.done = threading.Event()
+        self.started = False
+
+
+def _run_preview(vid: str, job: _PreviewJob) -> None:
+    with _preview_lock:
+        if job.started:  # a click already took this one over
+            return
+        job.started = True
+    out = PREVIEW_DIR / f"{vid}.m4a"
+    try:
+        PREVIEW_DIR.mkdir(parents=True, exist_ok=True)
+        if not out.exists():
+            _cut_preview(vid, out)
+            _prune_previews()
+        _preview_errors.pop(vid, None)
+    except Exception as e:
+        _preview_errors[vid] = (time.time(), clean_err(e))
+    finally:
+        with _preview_lock:
+            _preview_jobs.pop(vid, None)
+        job.done.set()
+
+
+def ensure_preview(vid: str, wait: bool = True) -> Path | None:
+    """Returns the clip's path once it exists. Requests for the same song share one cut."""
+    out = PREVIEW_DIR / f"{vid}.m4a"
+    if out.exists():
+        os.utime(out)  # keep recently heard clips
+        return out
+    with _preview_lock:
+        job = _preview_jobs.get(vid)
+        if job is None:
+            err = _preview_errors.get(vid)
+            if err and time.time() - err[0] < 120:
+                if not wait:
+                    return None
+                raise RuntimeError(err[1])
+            job = _preview_jobs[vid] = _PreviewJob()
+            (_play_pool if wait else _warm_pool).submit(_run_preview, vid, job)
+        elif wait and not job.started:  # waiting in the hover queue: start it now
+            _play_pool.submit(_run_preview, vid, job)
+    if not wait:
+        return None
+    job.done.wait(60)
+    if out.exists():
+        return out
+    raise RuntimeError(_preview_errors.get(vid, (0, "The preview took too long"))[1])
+
+
+@app.get("/api/preview/<vid>")
+def api_preview(vid):
+    if not VIDEO_ID.match(vid):
+        abort(404)
+    try:
+        path = ensure_preview(vid)
+    except Exception as e:
+        return jsonify(error=f"No preview for this song: {e}"), 502
+    resp = send_from_directory(PREVIEW_DIR, path.name, mimetype="audio/mp4", conditional=True)
+    resp.headers["Cache-Control"] = "private, max-age=604800"
+    return resp
+
+
+@app.post("/api/preview/warm")
+def api_preview_warm():
+    """Starts cutting clips in the background (the page asks when you point at a song)."""
+    ids = [v for v in (request.get_json(silent=True) or {}).get("ids", []) if isinstance(v, str) and VIDEO_ID.match(v)][:6]
+    for vid in ids:
+        try:
+            ensure_preview(vid, wait=False)
+        except Exception:
+            pass
+    return jsonify(ok=True)
+
+
 @app.post("/api/quit")
 def api_quit():
     # Answer first, then exit, so the page can show "Pulse has stopped".
