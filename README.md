@@ -17,11 +17,13 @@ builds "because you downloaded…" radios, and (if you connect your account) you
 
 - **Download anything**: YouTube, YouTube Music, Shorts and playlist links, saved as MP3 (192k or 320k), M4A or MP4 (up to 4K). Audio files get cover art and tags built in.
 - **Song links copied from a playlist** (like your Liked Music) get just that song, with an option to open the whole playlist instead.
-- **10-second previews**: tap the play button on any suggestion, search result, chart song or playlist song to hear its most replayed part (usually the chorus). Songs get ready while you point at them, so most previews start instantly.
+- **10-second previews**: tap the play button on any suggestion, search result, chart song or playlist song to hear its most replayed part (usually the chorus). Songs get ready while you point at them, so most previews start instantly. Set how loud they play with the volume slider in the sidebar.
+- **Saved for later**: star any song to keep it on the Saved page, then preview it, download it, or download everything you saved at once.
 - **Paste many links at once**, or drag a link from your browser onto the page.
 - **Downloads dashboard**: total downloads, library size, listening time, free space, a 14-day chart, formats and top artists.
 - **Search** YouTube Music and download in one click, with **trending charts** (Trending 20, today's Top 100 and trending artists) for 69 countries, plus your recent searches.
 - **For You**: YouTube Music radios built from what you've downloaded. Connect your account to get your real Quick Picks, mixes and "because you played…" radios.
+- **Several YouTube Music accounts**: add more with **+** and switch between them in one click, without signing in again.
 - **Your playlists**: once connected, open any YouTube Music playlist (Liked Music included) and download single songs or the whole thing. Songs you already have are skipped.
 - **Library**: play downloads in the app, show them in Finder, and choose where new downloads are saved.
 - **Light and dark mode**, or match your Mac.
@@ -79,7 +81,7 @@ The first run sets everything up (about a minute) and opens Pulse at <http://loc
 
 - **Pulse.app** (in the folder; drag a copy to your Desktop or Dock) starts Pulse quietly in the background and opens it in its own window. It expects the folder at `~/Pulse`.
 - **Start Pulse.command** does the same in a Terminal window.
-- **⏻ Quit Pulse** in the sidebar stops it.
+- **⏻ Quit Pulse** in the sidebar closes the window and stops Pulse.
 
 Run Pulse from the Mac's own Terminal or Pulse.app, not from a terminal inside another app (VS Code, etc.): macOS then blocks reading your browser's sign-in.
 

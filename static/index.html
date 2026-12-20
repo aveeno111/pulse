@@ -43,7 +43,7 @@ img{display:block}
 
 /* shell */
 .app{position:relative;z-index:2;display:grid;grid-template-columns:250px 1fr;height:100vh}
-aside{padding:28px 18px;display:flex;flex-direction:column;gap:6px;border-right:1px solid var(--line);background:rgba(10,6,20,.45);backdrop-filter:blur(24px)}
+aside{padding:28px 18px;display:flex;flex-direction:column;gap:6px;overflow-y:auto;border-right:1px solid var(--line);background:rgba(10,6,20,.45);backdrop-filter:blur(24px)}
 .logo{display:flex;align-items:center;gap:12px;padding:0 10px 26px}
 .logo-mark{width:40px;height:40px;border-radius:13px;background:var(--grad);display:grid;place-items:center;box-shadow:0 8px 30px -6px var(--pink)}
 .logo-mark svg{width:22px;height:22px}
@@ -57,6 +57,66 @@ aside{padding:28px 18px;display:flex;flex-direction:column;gap:6px;border-right:
 .side-foot{margin-top:auto;display:flex;flex-direction:column;gap:10px}
 .acct{padding:14px;border-radius:16px;background:var(--panel);border:1px solid var(--line);font-size:13px}
 .acct-row{display:flex;align-items:center;gap:8px;font-weight:700}
+.acct{padding:16px}
+.acct-head{display:flex;align-items:center;gap:9px;font-weight:800;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.acct-label{flex:1}
+.acct-add{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:var(--panel-2);border:1px solid var(--line);color:var(--text);transition:.2s}
+.acct-add svg{width:14px;height:14px}
+.acct-add:hover{background:var(--grad);border-color:transparent;color:#fff;transform:rotate(90deg)}
+.acct p{font-size:13px;line-height:1.5}
+.acct .btn-acct{width:100%;padding:10px 12px;font-size:13px}
+.acct{position:relative}
+.acct-me{display:flex;align-items:center;gap:12px;margin:14px -8px 2px;padding:8px;width:calc(100% + 16px);border-radius:13px;text-align:left;transition:background .15s}
+button.acct-me:hover,.acct-me[aria-expanded="true"]{background:var(--panel-2)}
+.acct-me .chev{width:18px;height:18px;flex:none;color:var(--muted);transition:transform .2s}
+.acct-me[aria-expanded="true"] .chev{transform:rotate(180deg)}
+.av{width:40px;height:40px;border-radius:50%;object-fit:cover;flex:none;display:grid;place-items:center;background:var(--grad);color:#fff;font-weight:800;font-size:16px}
+.acct-me .av{box-shadow:0 0 0 2px var(--bg-2,#120a24),0 0 0 4px var(--lime)}
+.acct-me .who{min-width:0;flex:1}
+.acct-me .who b{display:block;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.acct-me .who span{display:block;color:var(--muted);font-size:12px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.acct-menu{position:absolute;left:0;right:0;bottom:calc(100% + 8px);z-index:30;padding:8px;border-radius:16px;background:var(--bg-menu,#1d1233);border:1px solid var(--line);box-shadow:0 24px 60px -20px rgba(0,0,0,.7);opacity:0;transform:translateY(6px);pointer-events:none;transition:.18s}
+.acct-menu.show{opacity:1;transform:none;pointer-events:auto}
+.acct-menu small{display:block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:6px 8px 4px}
+.acct-menu .acct-sw{margin:0;width:100%}
+.acct-menu .acct-sw.add{color:var(--muted);border-top:1px solid var(--line);border-radius:0 0 10px 10px;margin-top:4px;padding-top:10px}
+.acct-menu .acct-sw.add .av{background:var(--panel-2);color:var(--text)}
+.acct-sw{display:flex;align-items:center;gap:10px;padding:7px 8px;border-radius:11px;text-align:left;transition:background .15s}
+.acct-sw:hover{background:var(--panel-2)}
+.acct-sw .av{width:28px;height:28px;font-size:12px}
+.acct-sw b{flex:1;min-width:0;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.acct-sw .go{font-size:11px;font-weight:700;color:var(--muted);opacity:0;transition:.15s}
+.acct-sw:hover .go{opacity:1}
+.acct-sw.busy .go{opacity:1}
+.acct-foot{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:12px;color:var(--muted)}
+.link-btn{font-size:12px;font-weight:600;color:var(--muted);padding:2px 0}
+.link-btn:hover{color:var(--text);text-decoration:underline}
+.vol{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:var(--panel);border:1px solid var(--line)}
+.vol-ic{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;flex:none;color:var(--text);transition:background .15s}
+.vol-ic:hover{background:var(--panel-2)}
+.vol-ic svg{width:17px;height:17px}
+.vol-main{flex:1;min-width:0}
+.vol-top{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);font-weight:600;margin-bottom:5px}
+.vol-top b{color:var(--text);font-variant-numeric:tabular-nums}
+.vol input{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:99px;margin:0;display:block;cursor:pointer;
+  background:linear-gradient(90deg,var(--pink),var(--orange) 50%,var(--violet)) 0/var(--v,90%) 100% no-repeat,rgba(255,255,255,.14)}
+.vol input::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:15px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.4);transition:transform .15s}
+.vol input:hover::-webkit-slider-thumb,.vol input:active::-webkit-slider-thumb{transform:scale(1.2)}
+.vol input::-moz-range-thumb{width:15px;height:15px;border:0;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+.vol input:focus-visible{outline:2px solid var(--pink);outline-offset:4px}
+.ic.star svg{width:18px;height:18px;stroke:#fff}
+.ic.star.on svg{fill:#ffc531;stroke:#ffc531}
+.trk .acts .ic.star svg{stroke:var(--text)}
+.trk .acts .ic.star.on{opacity:1}
+.trk .acts .ic.star.on svg{fill:#ffb800;stroke:#ffb800}
+@keyframes pop{40%{transform:scale(1.3)}}
+.ic.star.pop svg{animation:pop .35s}
+.sv-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#svTracks .trk{grid-template-columns:34px 44px minmax(0,1fr) 70px 128px}
+#svTracks .acts .ic{opacity:1}
+.ic.rm svg{width:14px;height:14px;stroke:var(--text)}
+.ic.like{color:var(--text)}.ic.like svg{width:17px;height:17px}
+.sv-empty .big svg{width:46px;height:46px;stroke:#ffb800}
 .dot{width:8px;height:8px;border-radius:50%;background:#555}
 .dot.on{background:var(--lime);box-shadow:0 0 12px var(--lime)}
 .acct p{color:var(--muted);margin:6px 0 10px;line-height:1.45}
@@ -507,6 +567,15 @@ html[data-theme="light"] .nav-btn:hover{background:rgba(40,24,72,.05)}
 html[data-theme="light"] .nav-btn.active,html[data-theme="light"] .pl-row.active{background:#fff;box-shadow:0 4px 14px -6px rgba(60,30,110,.18)}
 html[data-theme="light"] .pl-row:hover{background:rgba(40,24,72,.05)}
 html[data-theme="light"] .dot{background:#c9c3d6}
+html[data-theme="light"] .dot.on{background:#5cc928;box-shadow:0 0 10px rgba(92,201,40,.6)}
+html[data-theme="light"] .vol input::-webkit-slider-thumb{box-shadow:0 0 0 1px rgba(40,24,72,.18),0 2px 8px rgba(60,30,110,.3)}
+html[data-theme="light"] .vol{box-shadow:0 6px 24px -14px rgba(60,30,110,.22)}
+html[data-theme="light"] .vol input{background:linear-gradient(90deg,var(--pink),var(--orange) 50%,var(--violet)) 0/var(--v,90%) 100% no-repeat,rgba(40,24,72,.12)}
+html[data-theme="light"] .acct-add{background:#fff;border-color:rgba(40,24,72,.12)}
+html[data-theme="light"] .acct-menu{background:#fff;border-color:rgba(40,24,72,.12);box-shadow:0 24px 60px -24px rgba(60,30,110,.35)}
+html[data-theme="light"] button.acct-me:hover,html[data-theme="light"] .acct-me[aria-expanded="true"]{background:rgba(40,24,72,.05)}
+html[data-theme="light"] .acct-me .av{box-shadow:0 0 0 2px #fff,0 0 0 4px #5cc928}
+html[data-theme="light"] .acct-sw:hover,html[data-theme="light"] .vol-ic:hover{background:rgba(40,24,72,.06)}
 html[data-theme="light"] .btn-sm,html[data-theme="light"] .btn-ghost{background:#fff;border-color:rgba(40,24,72,.12);box-shadow:0 2px 8px -4px rgba(60,30,110,.15)}
 html[data-theme="light"] .btn-sm:hover,html[data-theme="light"] .btn-ghost:hover{background:#faf8fd;border-color:rgba(40,24,72,.2)}
 html[data-theme="light"] .urlbar input::placeholder{color:#9b93ad}
@@ -586,18 +655,23 @@ body,aside,.panel,.card,.urlbar,.preview,.lib-item,.stat,.queue,.player,.modal{t
     </div>
     <button class="nav-btn active" data-view="download"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M5 21h14"/></svg>Download</button>
     <button class="nav-btn" data-view="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>Search</button>
-    <button class="nav-btn" data-view="foryou"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.4 5.6L20 9.3l-4.3 3.9 1.3 5.8L12 16l-5 3 1.3-5.8L4 9.3l5.6-.7z"/></svg>For You</button>
+    <button class="nav-btn" data-view="foryou"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3.5l1.6 4.4L16 9.5l-4.4 1.6L10 15.5l-1.6-4.4L4 9.5l4.4-1.6z"/><path d="M18 14l.8 2.2L21 17l-2.2.8L18 20l-.8-2.2L15 17l2.2-.8z"/></svg>For You</button>
     <button class="nav-btn" data-view="library"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 5v14M9 5v14M14 5l5 14"/></svg>Library<span class="nav-badge" id="libCount" style="display:none"></span></button>
+    <button class="nav-btn" data-view="saved"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.8l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg>Saved<span class="nav-badge" id="savedCount" style="display:none"></span></button>
     <div class="side-pl">
       <div class="side-pl-head"><span>Your playlists</span><button id="plRefresh" title="Refresh playlists"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 10-2.3 5.7M20 4v7h-7"/></svg></button></div>
       <div class="side-pl-list" id="plList"></div>
     </div>
     <div class="side-foot">
-      <div class="acct">
-        <div class="acct-row"><span class="dot" id="acctDot"></span><span id="acctTitle">YouTube Music</span></div>
-        <p id="acctText">Connect your account for suggestions from your own listening.</p>
-        <div class="acct-who" id="acctWho" style="display:none"></div>
-        <button class="btn-sm" id="acctBtn">Connect</button>
+      <div class="acct" id="acct">
+        <div class="acct-head"><span class="dot" id="acctDot"></span><span class="acct-label" id="acctTitle">YouTube Music</span>
+          <button class="acct-add" id="acctAdd" title="Add another account" aria-label="Add another account"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div>
+        <div id="acctBody"></div>
+      </div>
+      <div class="vol" title="How loud song previews play">
+        <button class="vol-ic" id="volMute" aria-label="Mute previews"></button>
+        <div class="vol-main"><div class="vol-top"><span>Preview volume</span><b id="volVal"></b></div>
+          <input type="range" id="volRange" min="0" max="100" step="1" aria-label="Preview volume"/></div>
       </div>
       <button class="btn-sm" id="folderBtn" title="Open download folder">📂 Open downloads folder</button>
       <button class="btn-sm quit-btn" id="quitBtn" title="Stop Pulse running in the background">⏻ Quit Pulse</button>
@@ -732,6 +806,19 @@ body,aside,.panel,.card,.urlbar,.preview,.lib-item,.stat,.queue,.player,.modal{t
       <div class="tracks" id="plTracks"></div>
     </section>
 
+    <!-- SAVED FOR LATER -->
+    <section class="view" id="view-saved">
+      <div class="head-row">
+        <div><div class="h2">Saved for <span class="grad-text">later</span></div><p class="sub" style="margin-top:6px">Songs you starred. Preview them, then download whenever you're ready.</p></div>
+        <div class="sv-actions" id="svActions" style="display:none">
+          <div class="seg" id="svFmt"><button data-v="mp3" class="on">MP3</button><button data-v="m4a">M4A</button><button data-v="mp4">MP4</button></div>
+          <button class="btn btn-ghost" id="svClear">Remove downloaded</button>
+          <button class="btn btn-grad" id="svDlAll"></button>
+        </div>
+      </div>
+      <div class="tracks" id="svTracks"></div>
+    </section>
+
     <!-- LIBRARY -->
     <section class="view" id="view-library">
       <div class="head-row">
@@ -765,13 +852,13 @@ body,aside,.panel,.card,.urlbar,.preview,.lib-item,.stat,.queue,.player,.modal{t
 <div class="modal-bg" id="modal">
   <div class="modal">
     <div id="mPick">
-      <h3>Connect <span class="grad-text">YouTube Music</span></h3>
-      <p class="sub">Pick the browser where you're signed in to YouTube. Pulse borrows that login, so there's no password to type.</p>
+      <h3 id="mPickTitle">Connect <span class="grad-text">YouTube Music</span></h3>
+      <p class="sub" id="mPickSub">Pick the browser where you're signed in to YouTube. Pulse borrows that login, so there's no password to type.</p>
       <div class="browsers" id="browserList"></div>
       <button class="more-browsers" id="moreBrowsers" style="display:none">Show other browsers</button>
       <div class="acct-pick">Google account
         <select id="authuser"><option value="0">First signed‑in account</option><option value="1">Second account</option><option value="2">Third account</option><option value="3">Fourth account</option></select>
-        <span style="font-size:12px">(only matters if you're signed in to several)</span>
+        <span style="font-size:12px" id="authuserHint">(only matters if you're signed in to several)</span>
       </div>
       <div class="m-err" id="mErr"></div>
       <p class="note">🔒 Pulse only reads your YouTube cookies and saves them on this computer (<code>data/browser.json</code>), sent only to YouTube. Disconnect any time to delete them.</p>
@@ -843,6 +930,7 @@ function go(view) {
   if (view === "foryou" && !fyLoaded) loadForYou();
   if (view === "search" && !trendLoaded) loadTrending();
   if (view === "library") loadLibrary();
+  if (view === "saved") { renderSaved(); loadSaved(); }
   if (view === "download") loadStats();
   if (view !== "playlist") { currentPl = null; $$(".pl-row").forEach(r => r.classList.remove("active")); }
 }
@@ -974,6 +1062,10 @@ $("#qClear").onclick = async () => { await api("/api/jobs", { method: "DELETE" }
 
 /* ---------- track cards ---------- */
 const trackStore = new Map();
+const STAR_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.8l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg>`;
+const savedIds = new Set();
+const SPARKLES_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3.5l1.6 4.4L16 9.5l-4.4 1.6L10 15.5l-1.6-4.4L4 9.5l4.4-1.6z"/><path d="M18 14l.8 2.2L21 17l-2.2.8L18 20l-.8-2.2L15 17l2.2-.8z"/></svg>';
+const starBtn = (t, cls = "") => { const on = savedIds.has(t.videoId); return `<button class="ic star ${cls}${on ? " on" : ""}" data-act="save" title="${on ? "Saved for later · click to remove" : "Save for later"}" aria-pressed="${on}">${STAR_SVG}</button>`; };
 const PV_SVG = `<svg class="pi-play" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg><svg class="pi-pause" viewBox="0 0 24 24" fill="currentColor"><rect x="6.5" y="5" width="4" height="14" rx="1.3"/><rect x="13.5" y="5" width="4" height="14" rx="1.3"/></svg><svg class="ring" viewBox="0 0 36 36"><circle class="track" cx="18" cy="18" r="16" pathLength="100"/><circle class="fill" cx="18" cy="18" r="16" pathLength="100"/></svg><svg class="spin" viewBox="0 0 36 36"><circle cx="18" cy="18" r="16" pathLength="100"/></svg>`;
 const pvBtn = t => `<button class="pv" data-pv="${esc(t.videoId)}" title="Preview 10 seconds" aria-label="Preview 10 seconds of ${esc(t.title)}">${PV_SVG}</button>`;
 const pvThumb = t => `<div class="pvw"><img loading="lazy" src="${esc(t.thumb)}" alt="" onerror="imgRetry(this)"/>${pvBtn(t)}</div>`;
@@ -981,7 +1073,7 @@ function card(t) {
   trackStore.set(t.videoId, t);
   return `<div class="card" data-id="${esc(t.videoId)}">
     <div class="art"><img loading="lazy" src="${esc(t.thumb)}" alt="" onerror="imgRetry(this)"/>${t.rank ? `<span class="rank-badge">${t.rank}</span>` : ""}${pvBtn(t)}
-      <div class="overlay"><button class="ic ic-glass" data-act="like" title="More like this">${ICON.spark}</button><button class="ic ic-grad" data-act="dl" title="Download">${ICON.dl}</button></div></div>
+      <div class="overlay">${starBtn(t, "ic-glass")}<button class="ic ic-grad" data-act="dl" title="Download">${ICON.dl}</button></div></div>
     ${t.downloaded ? '<span class="got">SAVED</span>' : ""}
     <div class="t" title="${esc(t.title)}">${esc(t.title)}</div><div class="a">${esc(t.artist)}${t.duration ? " · " + esc(t.duration) : ""}</div></div>`;
 }
@@ -997,6 +1089,14 @@ document.addEventListener("click", e => {
   } else if (b.dataset.act === "dl") {
     const fmt = segVal($("#quickSeg")) || "mp3";
     startDownload({ url: t.url, title: `${t.artist ? t.artist + " – " : ""}${t.title}`, thumb: t.thumb, format: fmt, quality: fmt === "mp4" ? "1080" : "high" });
+  } else if (b.dataset.act === "save") {
+    toggleSaved(t, b);
+  } else if (b.dataset.act === "svdl") {
+    const fmt = segVal($("#svFmt")) || "mp3";
+    startDownload({ url: t.url || `https://music.youtube.com/watch?v=${t.videoId}`, title: `${t.artist ? t.artist + " – " : ""}${t.title}`, thumb: t.thumb, format: fmt, quality: fmt === "mp4" ? "1080" : "high" });
+    b.closest(".acts").innerHTML = '<span class="saved">QUEUED</span>';
+  } else if (b.dataset.act === "unsave") {
+    toggleSaved(t, null, true);
   } else moreLike(t.videoId, t.title);
 });
 const skeletons = n => Array.from({ length: n }, () => '<div class="skeleton"></div>').join("");
@@ -1145,7 +1245,7 @@ function renderPlaylist() {
     d.tracks.map((t, i) => { trackStore.set(t.videoId, t); return `<div class="trk" data-id="${esc(t.videoId)}">
       <span class="n">${i + 1}</span>${pvThumb(t)}
       <div style="min-width:0"><b>${esc(t.title)}</b><span>${esc(t.artist)}</span></div><span class="d">${esc(t.duration)}</span>
-      <div class="acts">${t.downloaded ? '<span class="saved">SAVED</span>' : `<button class="ic" data-act="like" title="More like this">${ICON.spark}</button><button class="ic ic-grad" data-act="pldl" title="Download">${ICON.dl}</button>`}</div></div>`; }).join("");
+      <div class="acts">${t.downloaded ? '<span class="saved">SAVED</span>' : `${starBtn(t)}<button class="ic ic-grad" data-act="pldl" title="Download">${ICON.dl}</button>`}</div></div>`; }).join("");
 }
 seg($("#plFmt"));
 $("#plDlAll").onclick = async () => {
@@ -1185,9 +1285,12 @@ document.addEventListener("click", e => { if (!e.target.closest("#themeMenu")) $
 
 /* ---------- quit ---------- */
 $("#quitBtn").onclick = async () => {
-  if (!confirm("Quit Pulse? It stops running in the background until you open it again.")) return;
+  if (!confirm("Quit Pulse? This closes the window and stops Pulse until you open it again.")) return;
   try { await api("/api/quit", { method: "POST" }); } catch {}
-  clearTimeout(pollTimer); $("#audio").pause(); $("#stopped").classList.add("show");
+  clearTimeout(pollTimer); $("#audio").pause(); try { pvStop(); } catch {}
+  window.close();  // works in the Pulse window the icon opens (and any tab with nothing to go back to)
+  // Still here? Some browsers keep tabs they didn't open: say so instead.
+  setTimeout(() => $("#stopped").classList.add("show"), 250);
 };
 
 /* ---------- download dashboard ---------- */
@@ -1342,7 +1445,7 @@ function trackRow(t) {
   return `<div class="trk" data-id="${esc(t.videoId)}"><span class="n">${t.rank}</span>
     ${pvThumb(t)}
     <div style="min-width:0"><b>${esc(t.title)}</b><span>${esc(t.artist)}</span></div><span class="d">${esc(t.duration || "")}</span>
-    <div class="acts">${t.downloaded ? '<span class="saved">SAVED</span>' : `<button class="ic" data-act="like" title="More like this">${ICON.spark}</button><button class="ic ic-grad" data-act="dl" title="Download">${ICON.dl}</button>`}</div></div>`;
+    <div class="acts">${t.downloaded ? '<span class="saved">SAVED</span>' : `${starBtn(t)}<button class="ic ic-grad" data-act="dl" title="Download">${ICON.dl}</button>`}</div></div>`;
 }
 function renderTop() {
   const top = trendData.top, shown = topExpanded ? top : top.slice(0, 20);
@@ -1442,7 +1545,7 @@ $("#plClose").onclick = () => { $("#audio").pause(); $("#player").classList.remo
    One shared <audio>. Pointing at a song for a moment asks the server to get its clip
    ready, so by the time you click it usually plays at once. */
 const pv = { audio: new Audio(), id: null, raf: 0, warmed: new Set(), queue: new Set(), timer: 0 };
-pv.audio.preload = "auto"; pv.audio.volume = 0.9;
+pv.audio.preload = "auto";
 document.body.insertAdjacentHTML("beforeend", '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="pvGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff2e93"/><stop offset=".5" stop-color="#ff8a00"/><stop offset="1" stop-color="#7b2ff7"/></linearGradient></defs></svg>');
 const pvEls = id => $$(`.pv[data-pv="${CSS.escape(id)}"]`);
 function pvState(id, state) {
@@ -1521,28 +1624,153 @@ $("#folderBtn").onclick = reveal; $("#libFolderBtn").onclick = reveal;
 let account = null;
 const BCOL = { chrome: "linear-gradient(135deg,#ea4335,#fbbc05 50%,#34a853)", safari: "linear-gradient(135deg,#1ec8ff,#1a6dff)", firefox: "linear-gradient(135deg,#ffbd4f,#ff3750 60%,#9059ff)", edge: "linear-gradient(135deg,#35c1f1,#0c59a4 60%,#5fd34a)", brave: "linear-gradient(135deg,#ff5500,#ff2000)", opera: "linear-gradient(135deg,#ff1b2d,#a70014)", vivaldi: "linear-gradient(135deg,#ef3939,#b81d1d)", chromium: "linear-gradient(135deg,#4a8af4,#1a56c8)" };
 let loginExpired = false;
-function setAuth(st) { const was = authed; authed = !!st.authed; account = st.account || null; loginExpired = !!st.expired; renderAuth(); if (was !== authed || !playlists.length) loadPlaylists(); }
+function setAuth(st) { const was = authed; authed = !!st.authed; account = st.account || null; accounts = st.accounts || []; if ("expired" in st || !authed) loginExpired = !!st.expired; renderAuth(); if (was !== authed || !playlists.length) loadPlaylists(); }
+let accounts = [], addingAccount = false;
+const avatar = (a, cls = "av") => a?.photo ? `<img class="${cls}" src="${esc(a.photo)}" alt="" onerror="this.style.visibility='hidden'"/>` : `<span class="${cls}">${esc((a?.name || "?")[0].toUpperCase())}</span>`;
 function renderAuth() {
-  $("#acctDot").classList.toggle("on", authed);
-  $("#acctTitle").textContent = authed ? "Connected" : "YouTube Music";
-  $("#acctText").style.display = authed ? "none" : "";
-  $("#acctWho").style.display = authed ? "" : "none";
-  if (authed) $("#acctWho").innerHTML = `${account?.photo ? `<img src="${esc(account.photo)}" alt=""/>` : ""}<div><b>${esc(account?.name || "Your account")}</b><span>${esc(account?.handle || "Suggestions use your listening")}</span></div>`;
-  $("#acctBtn").textContent = authed ? "Disconnect" : "Connect";
-  if (authed && loginExpired) {  // saved login no longer accepted by YouTube, and refreshing it from the browser didn't help
-    $("#acctTitle").textContent = "Sign-in expired";
-    $("#acctDot").classList.remove("on");
-    $("#acctText").style.display = ""; $("#acctWho").style.display = "none";
-    $("#acctText").textContent = "YouTube Music signed Pulse out. Reconnect to get your playlists and picks back.";
-    $("#acctBtn").textContent = "Reconnect";
-  } else $("#acctText").textContent = "Connect your account for suggestions from your own listening.";
+  const expired = authed && loginExpired, others = accounts.filter(a => !a.active);
+  $("#acctDot").classList.toggle("on", authed && !expired);
+  $("#acctTitle").textContent = expired ? "Sign-in expired" : authed ? "Connected" : "YouTube Music";
+  $("#acctAdd").style.display = authed ? "" : "none";
+  let html;
+  if (expired) {
+    html = `<p>YouTube Music signed Pulse out. Reconnect to get your playlists and picks back.</p><button class="btn-sm btn-acct" data-acct="connect">Reconnect</button>`;
+  } else if (authed) {
+    const who = `${avatar(account)}<div class="who"><b>${esc(account?.name || "Your account")}</b><span>${esc(account?.handle || "Picks use your listening")}</span></div>`;
+    html = others.length
+      ? `<button class="acct-me" data-acct="menu" aria-expanded="false" title="Switch account">${who}<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 9l4-4 4 4M8 15l4 4 4-4"/></svg></button>`
+      : `<div class="acct-me">${who}</div>`;
+    html += `<div class="acct-foot"><span>${accounts.length > 1 ? `${accounts.length} accounts saved` : "Add more with +"}</span><button class="link-btn" data-acct="remove">Disconnect</button></div>`;
+    html += `<div class="acct-menu" id="acctMenu"><small>Switch to</small>${others.map(a =>
+      `<button class="acct-sw" data-switch="${esc(a.key)}">${avatar(a.account)}<b>${esc(a.account?.name || a.key)}</b><span class="go">Switch</span></button>`).join("")}
+      <button class="acct-sw add" data-acct="add"><span class="av">+</span><b>Add another account</b></button></div>`;
+  } else {
+    html = `<p>Connect your account for picks, mixes and playlists from your own listening.</p><button class="btn-sm btn-acct" data-acct="connect">Connect</button>`;
+  }
+  $("#acctBody").innerHTML = html;
   renderBanner();
 }
+async function switchAccount(key, btn) {
+  if (btn) { btn.classList.add("busy"); btn.querySelector(".go").textContent = "Switching…"; }
+  try {
+    setAuth(await api("/api/accounts/switch", { method: "POST", body: { key } }));
+    toast(`Switched to ${account?.name || "that account"}`);
+    fyLoaded = false; picksPool = []; loadSidePicks(true);
+    if ($("#view-foryou").classList.contains("active")) loadForYou();
+  } catch (e) { toast(e.message, true); renderAuth(); }
+}
+$("#acct").onclick = async e => {
+  const sw = e.target.closest("[data-switch]");
+  if (sw) return switchAccount(sw.dataset.switch, sw);
+  const b = e.target.closest("[data-acct], #acctAdd"); if (!b) return;
+  const act = b.id === "acctAdd" ? "add" : b.dataset.acct;
+  if (act === "menu") {
+    const open = !$("#acctMenu").classList.contains("show");
+    $("#acctMenu").classList.toggle("show", open); b.setAttribute("aria-expanded", open);
+    return;
+  }
+  $("#acctMenu")?.classList.remove("show");
+  if (act === "connect") return openModal();
+  if (act === "add") return openModal(true);
+  if (act === "remove") {
+    const name = account?.name || "this account", others = accounts.filter(a => !a.active);
+    if (!confirm(others.length ? `Disconnect ${name}? Pulse switches to ${others[others.length - 1].account?.name || "your other account"}.` : `Disconnect ${name}? Pulse deletes its saved login.`)) return;
+    try {
+      setAuth(await api("/api/accounts/" + encodeURIComponent(accounts.find(a => a.active)?.key || "_"), { method: "DELETE" }));
+      toast(authed ? `Disconnected ${name}. Now using ${account?.name || "your other account"}.` : "Disconnected. Your saved login was deleted.");
+      fyLoaded = false; picksPool = []; loadSidePicks(true);
+    } catch (err) { toast(err.message, true); }
+  }
+};
+
+document.addEventListener("click", e => {  // close the account menu when clicking elsewhere
+  if (!e.target.closest("#acct") && $("#acctMenu")?.classList.contains("show")) {
+    $("#acctMenu").classList.remove("show"); $('[data-acct="menu"]')?.setAttribute("aria-expanded", "false");
+  }
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape") $("#acctMenu")?.classList.remove("show"); });
+
+/* ---------- saved for later ---------- */
+let savedItems = [];
+function setSaved(items) {
+  savedItems = items; savedIds.clear(); items.forEach(t => { savedIds.add(t.videoId); trackStore.set(t.videoId, { ...trackStore.get(t.videoId), ...t }); });
+  $("#savedCount").textContent = items.length; $("#savedCount").style.display = items.length ? "" : "none";
+  $$('.ic.star[data-act="save"]').forEach(b => {
+    const on = savedIds.has(b.closest("[data-id]")?.dataset.id);
+    b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); b.title = on ? "Saved for later · click to remove" : "Save for later";
+  });
+  if ($("#view-saved").classList.contains("active")) renderSaved();
+}
+async function toggleSaved(t, btn, forceRemove) {
+  const on = savedIds.has(t.videoId) || forceRemove;
+  if (btn) { btn.classList.remove("pop"); void btn.offsetWidth; btn.classList.add("pop"); }
+  // show it straight away, then let the server confirm
+  if (on) savedIds.delete(t.videoId); else savedIds.add(t.videoId);
+  setSaved(on ? savedItems.filter(x => x.videoId !== t.videoId) : [{ ...t }, ...savedItems]);
+  try {
+    const d = on ? await api("/api/saved/" + encodeURIComponent(t.videoId), { method: "DELETE" })
+                 : await api("/api/saved", { method: "POST", body: { videoId: t.videoId, title: t.title, artist: t.artist, thumb: t.thumb, duration: t.duration, album: t.album } });
+    setSaved(d.items);
+    if (!on && btn) toast(`Saved “${t.title}” for later`);
+  } catch (e) { toast(e.message, true); loadSaved(); }
+}
+async function loadSaved() { try { setSaved((await api("/api/saved")).items); } catch {} }
+function renderSaved() {
+  const items = savedItems, fresh = items.filter(t => !t.downloaded);
+  $("#svActions").style.display = items.length ? "" : "none";
+  $("#svClear").style.display = items.length - fresh.length ? "" : "none";
+  $("#svDlAll").disabled = !fresh.length;
+  $("#svDlAll").innerHTML = fresh.length ? `${ICON.dl.replace('stroke="#fff"', 'stroke="currentColor"').replace("<svg ", '<svg width="18" height="18" ')} Download ${fresh.length === 1 ? "1 song" : (fresh.length === items.length ? "all " : "") + fresh.length + " songs"}` : "✓ All downloaded";
+  if (!items.length) {
+    $("#svTracks").innerHTML = `<div class="empty sv-empty"><div class="big">${STAR_SVG}</div><b>Nothing saved yet.</b><br/>Tap the star on any song in For You, Search or a playlist to keep it here for later.</div>`;
+    return;
+  }
+  $("#svTracks").innerHTML = `<div class="trk trk-head"><span class="n">#</span><span></span><span>Title</span><span class="d">Time</span><span></span></div>` +
+    items.map((t, i) => `<div class="trk" data-id="${esc(t.videoId)}"><span class="n">${i + 1}</span>${pvThumb(t)}
+      <div style="min-width:0"><b>${esc(t.title)}</b><span>${esc(t.artist || "")}</span></div><span class="d">${esc(t.duration || "")}</span>
+      <div class="acts">${t.downloaded ? '<span class="saved">SAVED</span>' : ""}<button class="ic like" data-act="like" title="More like this">${SPARKLES_SVG}</button><button class="ic rm" data-act="unsave" title="Remove from Saved"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>${t.downloaded ? "" : `<button class="ic ic-grad" data-act="svdl" title="Download">${ICON.dl}</button>`}</div></div>`).join("");
+}
+seg($("#svFmt"));
+$("#svDlAll").onclick = async () => {
+  const fmt = segVal($("#svFmt")), todo = savedItems.filter(t => !t.downloaded);
+  if (todo.length > 20 && !confirm(`Download ${todo.length} songs as ${fmt.toUpperCase()}? They'll download 3 at a time.`)) return;
+  try {
+    const r = await api("/api/download-many", { method: "POST", body: { format: fmt, tracks: todo } });
+    toast(`Queued ${r.queued} song${r.queued === 1 ? "" : "s"}` + (r.skipped ? ` · ${r.skipped} already saved` : ""));
+    $$("#svTracks .acts").forEach(a => { if (a.querySelector('[data-act="svdl"]')) a.querySelector('[data-act="svdl"]').outerHTML = '<span class="saved">QUEUED</span>'; });
+    $("#queue").classList.remove("hidden"); $("#queue").classList.add("open"); pollJobs(true);
+  } catch (e) { toast(e.message, true); }
+};
+$("#svClear").onclick = async () => { try { setSaved((await api("/api/saved/clear-downloaded", { method: "POST" })).items); } catch (e) { toast(e.message, true); } };
+
+/* ---------- preview volume ---------- */
+const VOL_SVG = v => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor" fill-opacity=".18"/>${v === 0 ? '<path d="M16 9.5l5 5M21 9.5l-5 5"/>' : (v > 0 ? '<path d="M15.5 9.2a4 4 0 010 5.6"/>' : "") + (v > 50 ? '<path d="M18.4 6.5a8 8 0 010 11"/>' : "")}</svg>`;
+let pvVol = Math.max(0, Math.min(100, parseInt(localStorage.pvVol ?? "90", 10)));
+let pvVolBefore = +localStorage.pvVolBefore || 90;
+function setVol(v, save = true) {
+  pvVol = Math.round(v); pv.audio.volume = pvVol / 100;
+  $("#volRange").value = pvVol; $("#volRange").style.setProperty("--v", pvVol + "%");
+  $("#volVal").textContent = pvVol ? pvVol + "%" : "Muted";
+  $("#volMute").innerHTML = VOL_SVG(pvVol); $("#volMute").title = pvVol ? "Mute previews" : "Unmute previews";
+  if (save) localStorage.pvVol = pvVol;
+}
+$("#volRange").oninput = e => setVol(+e.target.value);
+$("#volMute").onclick = () => { if (pvVol) { localStorage.pvVolBefore = pvVolBefore = pvVol; setVol(0); } else setVol(pvVolBefore || 90); };
+
 function modalView(v) { ["mPick", "mBusy", "mDone"].forEach(id => $("#" + id).style.display = id === v ? "" : "none"); }
 function showErr(msg) { $("#mErr").textContent = msg; $("#mErr").classList.toggle("show", !!msg); }
 let browserCache;
-async function openModal() {
+async function openModal(add) {
+  addingAccount = !!add && authed;
   modalView("mPick"); showErr(""); $("#modal").classList.add("show");
+  $("#mPickTitle").innerHTML = addingAccount ? 'Add another <span class="grad-text">account</span>' : 'Connect <span class="grad-text">YouTube Music</span>';
+  $("#mPickSub").textContent = addingAccount
+    ? "Pick the browser and which of its Google accounts to add. Pulse keeps each account's login, so you can switch between them in one click."
+    : "Pick the browser where you're signed in to YouTube. Pulse borrows that login, so there's no password to type.";
+  // Adding: suggest the next Google account in that browser (the first is usually connected already)
+  const used = new Set(accounts.map(a => +a.authuser || 0));
+  $("#authuserHint").textContent = addingAccount ? "(the order you signed in to them in the browser)" : "(only matters if you're signed in to several)";
+  $("#authuser").value = String(addingAccount ? [0, 1, 2, 3].find(i => !used.has(i)) ?? 0 : 0);
   if (!browserCache) browserCache = (await api("/api/auth/browsers").catch(() => ({ browsers: [] }))).browsers;
   const inst = browserCache.filter(b => b.installed), rest = browserCache.filter(b => !b.installed);
   const btn = b => `<button class="bw" data-b="${b.id}"><span class="bl" style="background:${BCOL[b.id]}">${b.name[0]}</span><span>${b.name}<small>${b.installed ? "Sign in with " + b.name : "Not found"}</small></span></button>`;
@@ -1565,14 +1793,11 @@ function connected(st) {
   setAuth(st); fyLoaded = false;
   $("#mAvatar").style.display = account?.photo ? "" : "none"; if (account?.photo) $("#mAvatar").src = account.photo;
   $("#mDoneTitle").textContent = account?.name ? `Hey ${account.name.split(" ")[0]} 👋` : "You're connected 🎉";
-  $("#mDoneText").textContent = account?.name ? `Signed in as ${account.name}${account.handle ? " (" + account.handle + ")" : ""}. Your For You page now uses your own listening. Not you? Disconnect and choose another Google account.` : "Your For You page now uses your own listening.";
+  $("#mDoneText").textContent = account?.name ? `Signed in as ${account.name}${account.handle ? " (" + account.handle + ")" : ""}. Your For You page now uses this account's listening.${accounts.length > 1 ? " Switch accounts any time from the sidebar." : " Not you? Disconnect and pick another Google account."}` : "Your For You page now uses your own listening.";
+  picksPool = []; loadSidePicks(true);
   modalView("mDone");
 }
 $("#mGo").onclick = () => { $("#modal").classList.remove("show"); go("foryou"); loadForYou(); };
-$("#acctBtn").onclick = async () => {
-  if (!authed || loginExpired) return openModal();
-  setAuth(await api("/api/auth", { method: "DELETE" })); toast("Disconnected. Your saved login was deleted."); fyLoaded = false;
-};
 $("#mCancel").onclick = () => $("#modal").classList.remove("show");
 $("#modal").onclick = e => { if (e.target.id === "modal" && $("#mBusy").style.display === "none") $("#modal").classList.remove("show"); };
 $("#mSave").onclick = async () => {
@@ -1589,6 +1814,8 @@ $("#mSave").onclick = async () => {
   if (s.ffmpeg === false) toast("ffmpeg not found. Run: brew install ffmpeg", true);
   if (s.download_dir) renderSaveDir(s);
   loadLibrary().catch(() => {});
+  setVol(pvVol, false);
+  loadSaved();
   loadSidePicks();
   loadStats();
   pollJobs();

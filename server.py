@@ -28,6 +28,8 @@ DATA_DIR.mkdir(parents=True, exist_ok=True)
 AUTH_FILE = DATA_DIR / "browser.json"
 LIBRARY_FILE = DATA_DIR / "library.json"
 SETTINGS_FILE = DATA_DIR / "settings.json"
+ACCOUNTS_DIR = DATA_DIR / "accounts"  # one saved login per connected account, for switching
+SAVED_FILE = DATA_DIR / "saved.json"  # songs starred to download later
 
 DEFAULT_SETTINGS = {"download_dir": str(Path.home() / "Downloads" / "Pulse")}
 
@@ -273,6 +275,25 @@ def connect_from_browser(bid: str, authuser: int = 0) -> None:
     tmp.write_text(json.dumps(headers, indent=2))
     os.chmod(tmp, 0o600)
     tmp.replace(AUTH_FILE)
+    store_active_login()
+
+
+def account_file(key: str) -> Path:
+    return ACCOUNTS_DIR / f"{re.sub(r'[^A-Za-z0-9_-]', '', key)[:60] or 'account'}.json"
+
+
+def store_active_login() -> None:
+    """Copy the login in use into the active account's own file (it gets refreshed from the browser now and then)."""
+    key = settings().get("active_account")
+    if key and AUTH_FILE.exists():
+        ACCOUNTS_DIR.mkdir(parents=True, exist_ok=True)
+        dest = account_file(key)
+        shutil.copy2(AUTH_FILE, dest)
+        os.chmod(dest, 0o600)
+
+
+def saved_accounts() -> list[dict]:
+    return [a for a in settings().get("accounts", []) if account_file(a["key"]).exists()]
 
 
 def is_authed() -> bool:
@@ -734,16 +755,57 @@ def finish_connect(source: dict | None):
                            "on music.youtube.com, then connect again.")
     clear_suggestions_cache()
     s = settings()
-    s["auth_source"] = source
-    s["auth_account"] = account_info()
+    info = account_info()
+    src = source or {}
+    key = re.sub(r"[^A-Za-z0-9_-]", "", (info or {}).get("handle") or (info or {}).get("name") or "") \
+        or f"{src.get('browser', 'headers')}-{src.get('authuser', 0)}-{int(time.time())}"
+    accounts = [a for a in s.get("accounts", []) if a["key"] != key]
+    accounts.append({"key": key, "account": info, "source": source, "added": time.time()})
+    s.update(auth_source=source, auth_account=info, active_account=key, accounts=accounts)
     save_json(SETTINGS_FILE, s)
+    store_active_login()
+    _login_check["mtime"] = 0.0
     return auth_status()
 
 
-def auth_status(check: bool = False) -> dict:
+def use_account(key: str) -> None:
+    """Make a saved account the one in use (no signing in again)."""
     s = settings()
+    acc = next((a for a in s.get("accounts", []) if a["key"] == key), None)
+    if not acc or not account_file(key).exists():
+        raise RuntimeError("That account isn't saved any more. Add it again with +.")
+    store_active_login()  # keep the current one's latest login
+    shutil.copy2(account_file(key), AUTH_FILE)  # copy2 keeps its age, so an old login still gets refreshed on time
+    s.update(active_account=key, auth_source=acc.get("source"), auth_account=acc.get("account"))
+    save_json(SETTINGS_FILE, s)
+    _login_check["mtime"] = 0.0
+    clear_suggestions_cache()
+
+
+def migrate_single_login() -> None:
+    """Pulse 1.1 and older kept one login only: turn it into the first saved account."""
+    s = settings()
+    if not AUTH_FILE.exists() or s.get("active_account") or s.get("accounts"):
+        return
+    info = s.get("auth_account") or {}
+    src = s.get("auth_source") or {}
+    key = re.sub(r"[^A-Za-z0-9_-]", "", info.get("handle") or info.get("name") or "") \
+        or f"{src.get('browser', 'headers')}-{src.get('authuser', 0)}"
+    s.update(active_account=key, accounts=[{"key": key, "account": info or None, "source": src or None, "added": time.time()}])
+    save_json(SETTINGS_FILE, s)
+    store_active_login()
+
+
+def auth_status(check: bool = False) -> dict:
+    migrate_single_login()
+    s = settings()
+    active = s.get("active_account") if is_authed() else None
     st = {"authed": is_authed(), "account": s.get("auth_account") if is_authed() else None,
-          "source": (s.get("auth_source") or {}).get("browser") if is_authed() else None}
+          "source": (s.get("auth_source") or {}).get("browser") if is_authed() else None,
+          "active": active,
+          "accounts": [{"key": a["key"], "account": a.get("account"), "source": (a.get("source") or {}).get("browser"),
+                        "authuser": (a.get("source") or {}).get("authuser", 0), "active": a["key"] == active}
+                       for a in saved_accounts()]}
     if check and st["authed"]:
         st["expired"] = not ensure_login()
     return st
@@ -786,10 +848,13 @@ def api_auth_browser():
     authuser = int(body.get("authuser") or 0)
     if bid not in dict(BROWSERS):
         return jsonify(error="Unknown browser."), 400
+    prev = settings().get("active_account")
+    _set_active(None)  # the new sign-in must not overwrite the current account's saved login
     try:
         connect_from_browser(bid, authuser)
         return jsonify(finish_connect({"browser": bid, "authuser": authuser}))
     except Exception as e:
+        _restore_account(prev)
         return jsonify(error=str(e)), 400
 
 
@@ -798,20 +863,70 @@ def api_auth_connect():
     raw = (request.json or {}).get("headers", "")
     if "cookie" not in raw.lower():
         return jsonify(error="Those headers don't include a Cookie line. Copy the full request headers (see steps)."), 400
+    prev = settings().get("active_account")
+    _set_active(None)
     try:
         ytm_setup(filepath=str(AUTH_FILE), headers_raw=raw)
         return jsonify(finish_connect(None))
     except Exception as e:
-        AUTH_FILE.unlink(missing_ok=True)
+        _restore_account(prev)
         return jsonify(error="Couldn't connect: " + clean_err(e)), 400
+
+
+def _set_active(key: str | None) -> None:
+    s = settings(); s["active_account"] = key; save_json(SETTINGS_FILE, s)
+
+
+def _restore_account(prev: str | None) -> None:
+    """Adding an account failed: go back to the one that was in use."""
+    AUTH_FILE.unlink(missing_ok=True)
+    if prev:
+        try:
+            use_account(prev)
+            return
+        except Exception:
+            pass
+    s = settings(); s.pop("auth_source", None); s.pop("auth_account", None); s["active_account"] = None
+    save_json(SETTINGS_FILE, s)
+
+
+@app.post("/api/accounts/switch")
+def api_account_switch():
+    try:
+        use_account((request.json or {}).get("key", ""))
+    except Exception as e:
+        return jsonify(error=str(e)), 400
+    return jsonify(auth_status())
+
+
+@app.delete("/api/accounts/<key>")
+def api_account_remove(key):
+    """Forget one saved account. If it was the one in use, switch to another saved one (if any)."""
+    s = settings()
+    was_active = s.get("active_account") == key
+    s["accounts"] = [a for a in s.get("accounts", []) if a["key"] != key]
+    save_json(SETTINGS_FILE, s)
+    account_file(key).unlink(missing_ok=True)
+    if was_active:
+        rest = saved_accounts()
+        if rest:
+            _set_active(None)
+            use_account(rest[-1]["key"])
+        else:
+            api_auth_disconnect()
+    return jsonify(auth_status())
 
 
 @app.delete("/api/auth")
 def api_auth_disconnect():
+    """Sign out of everything: the login in use and every saved account."""
     AUTH_FILE.unlink(missing_ok=True)
     clear_suggestions_cache()
     s = settings()
-    s.pop("auth_source", None); s.pop("auth_account", None)
+    for a in s.get("accounts", []):
+        account_file(a["key"]).unlink(missing_ok=True)
+    for k in ("auth_source", "auth_account", "accounts", "active_account"):
+        s.pop(k, None)
     save_json(SETTINGS_FILE, s)
     return jsonify(auth_status())
 
@@ -1402,6 +1517,48 @@ def api_preview_warm():
         except Exception:
             pass
     return jsonify(ok=True)
+
+
+# ---------------------------------------------------------------- saved for later
+SAVED_FIELDS = ("videoId", "title", "artist", "thumb", "duration", "album")
+
+
+def saved_list() -> list[dict]:
+    items = load_json(SAVED_FILE, [])
+    have = downloaded_ids()
+    return [{**t, "downloaded": t["videoId"] in have} for t in items if t.get("videoId")]
+
+
+@app.get("/api/saved")
+def api_saved():
+    return jsonify(items=saved_list())
+
+
+@app.post("/api/saved")
+def api_saved_add():
+    t = request.json or {}
+    vid = t.get("videoId", "")
+    if not VIDEO_ID.match(vid or ""):
+        return jsonify(error="That song can't be saved."), 400
+    items = [x for x in load_json(SAVED_FILE, []) if x.get("videoId") != vid]
+    entry = {k: t[k] for k in SAVED_FIELDS if isinstance(t.get(k), str)}
+    entry["saved_at"] = time.time()
+    items.insert(0, entry)  # newest first
+    save_json(SAVED_FILE, items[:2000])
+    return jsonify(items=saved_list())
+
+
+@app.delete("/api/saved/<vid>")
+def api_saved_remove(vid):
+    save_json(SAVED_FILE, [x for x in load_json(SAVED_FILE, []) if x.get("videoId") != vid])
+    return jsonify(items=saved_list())
+
+
+@app.post("/api/saved/clear-downloaded")
+def api_saved_clear():
+    have = downloaded_ids()
+    save_json(SAVED_FILE, [x for x in load_json(SAVED_FILE, []) if x.get("videoId") not in have])
+    return jsonify(items=saved_list())
 
 
 @app.post("/api/quit")
