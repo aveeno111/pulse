@@ -118,12 +118,17 @@ button.acct-me:hover,.acct-me[aria-expanded="true"]{background:var(--panel-2)}
 .ic.like{color:var(--text)}.ic.like svg{width:17px;height:17px}
 .sv-empty .big svg{width:46px;height:46px;stroke:#ffb800}
 .dot{width:8px;height:8px;border-radius:50%;background:#555}
-.dot.on{background:var(--lime);box-shadow:0 0 12px var(--lime)}
+.dot.on{position:relative;background:var(--lime);box-shadow:0 0 10px var(--lime);animation:live-core 2s ease-in-out infinite}
+.dot.on::before,.dot.on::after{content:"";position:absolute;inset:0;border-radius:50%;background:inherit;animation:live-ring 2s cubic-bezier(.2,.6,.3,1) infinite;pointer-events:none}
+.dot.on::after{animation-delay:1s}
+@keyframes live-ring{0%{transform:scale(1);opacity:.75}100%{transform:scale(3.4);opacity:0}}
+@keyframes live-core{0%,100%{box-shadow:0 0 6px var(--lime)}50%{box-shadow:0 0 14px var(--lime)}}
+@media (prefers-reduced-motion:reduce){.dot.on,.dot.on::before,.dot.on::after{animation:none}.dot.on::before,.dot.on::after{display:none}}
 .acct p{color:var(--muted);margin:6px 0 10px;line-height:1.45}
 .btn-sm{font-size:12px;font-weight:700;padding:8px 12px;border-radius:10px;background:var(--panel-2);border:1px solid var(--line);transition:.2s}
 .btn-sm:hover{background:rgba(255,255,255,.16)}
 
-main{overflow-y:auto;padding:44px 52px 140px;scroll-behavior:smooth}
+main{overflow-y:auto;padding:44px 52px 140px;overscroll-behavior:contain}
 .view{display:none;animation:in .45s cubic-bezier(.2,.8,.2,1)}
 .view.active{display:block}
 @keyframes in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
@@ -1806,6 +1811,40 @@ $("#mSave").onclick = async () => {
   catch (e) { showErr(e.message); }
   finally { btn.disabled = false; btn.textContent = "Connect with headers"; }
 };
+
+
+/* ---------- fluid scrolling ----------
+   A mouse wheel moves in hard steps; here each notch glides to its spot with an eased,
+   frame-rate independent follow. Trackpads already scroll with momentum, so they stay native. */
+function fluidScroll(el) {
+  if (!el || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  let target = 0, cur = 0, raf = 0, last = 0;
+  const max = () => el.scrollHeight - el.clientHeight;
+  const isMouse = e => e.deltaMode !== 0 || (e.wheelDeltaY && e.deltaX === 0 && Math.abs(e.wheelDeltaY) % 120 === 0 && Math.abs(e.deltaY) >= 40);
+  function step(t) {
+    if (Math.abs(el.scrollTop - Math.round(cur)) > 3) { raf = 0; last = 0; return; }  // something else moved it (scrollbar, keys, page change)
+    const dt = Math.min(48, last ? t - last : 16.7); last = t;
+    cur += (target - cur) * (1 - Math.pow(1 - 0.15, dt / 16.7));
+    if (Math.abs(target - cur) < 0.4) cur = target;
+    el.scrollTop = cur;
+    if (cur !== target) raf = requestAnimationFrame(step); else { raf = 0; last = 0; }
+  }
+  el.addEventListener("wheel", e => {
+    if (e.ctrlKey || e.defaultPrevented || !isMouse(e)) return;
+    const dy = e.deltaY * (e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? el.clientHeight * 0.9 : 1);
+    // a scrollable box inside (text box, list) that can still move in that direction gets the wheel itself
+    for (let n = e.target; n && n !== el && n.nodeType === 1; n = n.parentElement) {
+      if (n.scrollHeight > n.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(n).overflowY)
+          && (dy < 0 ? n.scrollTop > 0 : n.scrollTop < n.scrollHeight - n.clientHeight - 1)) return;
+    }
+    e.preventDefault();
+    if (!raf) cur = target = el.scrollTop;
+    target = Math.max(0, Math.min(max(), target + dy));
+    if (!raf) raf = requestAnimationFrame(step);
+  }, { passive: false });
+}
+fluidScroll($("#main"));
+fluidScroll($(".side-pl-list"));
 
 /* ---------- boot ---------- */
 (async () => {
